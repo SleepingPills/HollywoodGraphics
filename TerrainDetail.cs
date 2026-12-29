@@ -2,50 +2,20 @@ using System;
 using Il2CppInterop.Runtime.InteropTypes;
 using RenderStackStructure.Core;
 using RenderStackStructure.DetailsStructure;
-using UnityEngine;
 
 namespace HollywoodGraphics;
 
 /// <summary>
-/// Per map overrides for the RenderStack details feature, which draws the terrain detail (grass, debris, small rocks)
-/// in 5.0 and replaces the GPUInstancer detail manager the 4.1 version of the mod patched.
+/// Per map draw distance override for the RenderStack details feature, which draws the terrain detail (grass, debris,
+/// small rocks) in 5.0 and replaces the GPUInstancer detail manager the 4.1 version of the mod patched.
 ///
 /// Nothing runs per frame: the values are written when the game creates the objects that hold them and when one of
 /// the settings changes. Everything is derived from the unmodified profile, so nothing accumulates between raids.
+///
+/// The density is not touched: the game can only thin out what is baked into a map, never add to it.
 /// </summary>
 internal static class TerrainDetail
 {
-    /// <summary>
-    /// Scales the profile density right before the details feature is created, which is the only time the game reads
-    /// it. Returns the original value for <see cref="RestoreDensity"/>, negative if nothing was changed.
-    /// The engine clamps the density to 0..1 where 1 is everything baked into the map.
-    /// </summary>
-    public static float ScaleDensity(DetailsProfile profile, MapConfig map)
-    {
-        if (profile == null || !map.LodEnabled.Value)
-            return -1f;
-
-        var original = profile._terrainDensityScale;
-        var scaled = Mathf.Clamp01(original * map.DetailDensity.Value);
-
-        Plugin.LogDebug($"Terrain detail density: {map.Name} profile: {original} scale: {map.DetailDensity.Value} applied: {scaled}");
-
-        // ReSharper disable once CompareOfFloatsByEqualityOperator
-        if (scaled == original)
-            return -1f;
-
-        profile._terrainDensityScale = scaled;
-        return original;
-    }
-
-    public static void RestoreDensity(DetailsProfile profile, float original)
-    {
-        if (profile != null && original >= 0f)
-        {
-            profile._terrainDensityScale = original;
-        }
-    }
-
     /// <summary>
     /// The details feature of a level has just been created: widen the radius in which the details are streamed in
     /// around the player to match the draw distance.

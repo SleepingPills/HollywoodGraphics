@@ -9,13 +9,13 @@ public static class ConfigurationTemplates
         // First reset to the defaults
         SetDefaults(mainConfig);
 
-        Plugin.GraphicsConfig.SetMapLodConfig("Customs", true, 2.5f, 2f);
-        Plugin.GraphicsConfig.SetMapLodConfig("Interchange", true,  2.5f, 2f);
-        Plugin.GraphicsConfig.SetMapLodConfig("Lighthouse", true,  2.5f, 2f);
-        Plugin.GraphicsConfig.SetMapLodConfig("Reserve", true,  2.5f, 2f);
-        Plugin.GraphicsConfig.SetMapLodConfig("GroundZero", true,  2.5f, 2f);
-        Plugin.GraphicsConfig.SetMapLodConfig("Shoreline", true,  2.5f, 2f);
-        Plugin.GraphicsConfig.SetMapLodConfig("Woods", true,  2.5f, 2f);
+        Plugin.GraphicsConfig.SetMapLodConfig("Customs", true, 5f);
+        Plugin.GraphicsConfig.SetMapLodConfig("Interchange", true,  5f);
+        Plugin.GraphicsConfig.SetMapLodConfig("Lighthouse", true,  5f);
+        Plugin.GraphicsConfig.SetMapLodConfig("Reserve", true,  5f);
+        Plugin.GraphicsConfig.SetMapLodConfig("GroundZero", true,  5f);
+        Plugin.GraphicsConfig.SetMapLodConfig("Shoreline", true,  5f);
+        Plugin.GraphicsConfig.SetMapLodConfig("Woods", true,  5f);
     }
 
     public static void SetPotato(ConfigFile mainConfig)
@@ -23,13 +23,13 @@ public static class ConfigurationTemplates
         // First reset to the defaults
         SetDefaults(mainConfig);
 
-        Plugin.GraphicsConfig.SetMapLodConfig("Customs", false);
-        Plugin.GraphicsConfig.SetMapLodConfig("Interchange", false);
-        Plugin.GraphicsConfig.SetMapLodConfig("Lighthouse", false);
-        Plugin.GraphicsConfig.SetMapLodConfig("Reserve", false);
-        Plugin.GraphicsConfig.SetMapLodConfig("GroundZero", false);
-        Plugin.GraphicsConfig.SetMapLodConfig("Shoreline", false);
-        Plugin.GraphicsConfig.SetMapLodConfig("Woods", false);
+        Plugin.GraphicsConfig.SetMapLodConfig("Customs");
+        Plugin.GraphicsConfig.SetMapLodConfig("Interchange");
+        Plugin.GraphicsConfig.SetMapLodConfig("Lighthouse");
+        Plugin.GraphicsConfig.SetMapLodConfig("Reserve");
+        Plugin.GraphicsConfig.SetMapLodConfig("GroundZero");
+        Plugin.GraphicsConfig.SetMapLodConfig("Shoreline");
+        Plugin.GraphicsConfig.SetMapLodConfig("Woods");
     }
     
     public static void SetDefaults(ConfigFile mainConfig)

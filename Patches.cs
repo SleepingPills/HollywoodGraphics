@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Reflection;
 using EFT;
 using HarmonyLib;
@@ -37,8 +37,7 @@ public class GraphicsRaidInitPatch : ModulePatch
 }
 
 /// <summary>
-/// Replaces the 4.1 GPUInstancer patch. The details feature is created once per level and reads the density from its
-/// profile at that moment only, so the density is scaled on the profile just for the duration of the creation.
+/// Replaces the 4.1 GPUInstancer patch. The details feature, which draws the terrain detail, is created once per level.
 /// </summary>
 public class TerrainDetailOverridePatch : ModulePatch
 {
@@ -47,28 +46,12 @@ public class TerrainDetailOverridePatch : ModulePatch
         return AccessTools.Method(typeof(DetailsProfile), nameof(DetailsProfile.CreateInternal));
     }
 
-    [PatchPrefix]
-    // ReSharper disable InconsistentNaming
-    public static void Prefix(DetailsProfile __instance, out float __state)
-    {
-        __state = -1f;
-
-        try
-        {
-            __state = TerrainDetail.ScaleDensity(__instance, Plugin.GraphicsConfig.Current);
-        }
-        catch (Exception e)
-        {
-            Plugin.LogSource.LogError($"Terrain detail density override failed: {e}");
-        }
-    }
-
     [PatchPostfix]
-    public static void Postfix(DetailsProfile __instance, Details __result, float __state)
+    // ReSharper disable once InconsistentNaming
+    public static void Postfix(Details __result)
     {
         try
         {
-            TerrainDetail.RestoreDensity(__instance, __state);
             TerrainDetail.OnFeatureCreated(__result, Plugin.GraphicsConfig.Current);
         }
         catch (Exception e)
@@ -76,7 +59,6 @@ public class TerrainDetailOverridePatch : ModulePatch
             Plugin.LogSource.LogError($"Terrain detail distance override failed: {e}");
         }
     }
-    // ReSharper restore InconsistentNaming
 }
 
 /// <summary>
