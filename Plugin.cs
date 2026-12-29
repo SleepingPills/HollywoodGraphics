@@ -1,50 +1,45 @@
-﻿using System.Collections;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using BepInEx;
-using BepInEx.Bootstrap;
 using BepInEx.Configuration;
 using BepInEx.Logging;
+using BepInEx.Unity.IL2CPP;
+using SPTushonka.Reflection.Patching;
 using UnityEngine;
 
 namespace HollywoodGraphics;
 
 [BepInPlugin("com.janky.hollywoodgraphics", "Janky-HollywoodGraphics", HollywoodGraphicsVersion)]
+[BepInDependency("com.sptushonka.core")]
+// Loaded first when present, so the conflict check in Load() sees it regardless of the plugin order
+[BepInDependency(AmandsGraphicsGuid, BepInDependency.DependencyFlags.SoftDependency)]
 [SuppressMessage("ReSharper", "HeapView.ObjectAllocation.Evident")]
 [SuppressMessage("ReSharper", "MemberCanBePrivate.Global")]
-public class Plugin : BaseUnityPlugin
+public class Plugin : BasePlugin
 {
     public const string MajorMinorVersion = "3.0";
     public const string HollywoodGraphicsVersion = $"{MajorMinorVersion}.0";
-    public static ManualLogSource Log;
+
+    private const string AmandsGraphicsGuid = "com.Amanda.Graphics";
+
+    internal static ManualLogSource LogSource;
 
     public static GraphicsConfig GraphicsConfig;
     private static ConfigEntry<bool> _loggingEnabled;
     private static bool _amandsDetected;
-    
-    // Required by HFX integration, but there's no locally detectable usage so Rider yells at us
-    // ReSharper disable once UnusedMember.Global
-    public static ConfigEntry<float> LensDustIntensity => GraphicsConfig.Bloom.DustIntensity;
 
-    private void Awake()
+    public override void Load()
     {
-        Log = Logger;
-        StartCoroutine(DelayedLoad());
-    }
+        LogSource = Log;
 
-    private IEnumerator DelayedLoad()
-    {
-        // We wait for 5 seconds to allow all the 500 shonky mods (incl. this one) an average user installs to load 
-        yield return new WaitForSeconds(5);
-        
-        if (Chainloader.PluginInfos.ContainsKey("com.Amanda.Graphics"))
+        if (IL2CPPChainloader.Instance.Plugins.ContainsKey(AmandsGraphicsGuid))
         {
-            Log.LogInfo("Amand's Graphics Mod detected, disabling HollywoodGraphics!");
+            LogSource.LogInfo("Amand's Graphics Mod detected, disabling HollywoodGraphics!");
             _amandsDetected = true;
         }
-        
+
         SetupConfig();
-        
+
         // Versioning
         var key = new ConfigDefinition("99. Internal", "ConfigVersion");
         var description = new ConfigDescription(
@@ -52,7 +47,7 @@ public class Plugin : BaseUnityPlugin
             null,
             new ConfigurationManagerAttributes { Order = 0, IsAdvanced = true }
         );
-        
+
         // Stub entry that will get whatever value is there without accidentally hiding it by a default
         var versionConfig = Config.Bind(key, "", description);
 
@@ -63,37 +58,40 @@ public class Plugin : BaseUnityPlugin
             Config.Reload();
 
             SetupConfig();
-        
-            Log.LogInfo($"Configuration reset for version {MajorMinorVersion}.");
+
+            LogSource.LogInfo($"Configuration reset for version {MajorMinorVersion}.");
         }
         else
         {
             // We have to remove the stub entry so that we can replace it with the real one below
             Config.Remove(key);
         }
-        
+
         versionConfig = Config.Bind(key, MajorMinorVersion, description);
         versionConfig.Value = MajorMinorVersion;
 
         // Patches
         if (!_amandsDetected)
         {
-            new LampControllerAwakePostfixPatch().Enable();
             new GraphicsRaidInitPatch().Enable();
-            new GraphicsControllerInitPatch().Enable();
             new TerrainDetailOverridePatch().Enable();
-        }
-        
-        Log.LogInfo("Initialization finished");
+            new TerrainDetailRendererPatch().Enable();
 
-        if (_loggingEnabled.Value)
-        {
-            Log.LogInfo("Logging enabled");
+            ModulePatch.Summarise("HollywoodGraphics");
         }
-        else
+
+        LogSource.LogInfo($"HollywoodGraphics loaded (debug logging {(_loggingEnabled.Value ? "enabled" : "disabled")})");
+    }
+
+    /// <summary>
+    /// Informational logging that is only written when "Enable Debug Logging" is turned on. Warnings and errors
+    /// always go through <see cref="LogSource"/> directly.
+    /// </summary>
+    internal static void LogDebug(string message)
+    {
+        if (_loggingEnabled is { Value: true })
         {
-            Log.LogInfo("Logging disabled");
-            BepInEx.Logging.Logger.Sources.Remove(Log);
+            LogSource.LogInfo(message);
         }
     }
 
@@ -109,7 +107,7 @@ public class Plugin : BaseUnityPlugin
             {
                 ConfigurationTemplates.SetJanky(entry.ConfigFile);
             }
-            
+
             if (GUILayout.Button("Potato"))
             {
                 ConfigurationTemplates.SetPotato(entry.ConfigFile);
@@ -118,7 +116,7 @@ public class Plugin : BaseUnityPlugin
             if (GUILayout.Button("Defaults"))
             {
                 ConfigurationTemplates.SetDefaults(entry.ConfigFile);
-            }            
+            }
         }
     }
 
@@ -155,7 +153,7 @@ public class Plugin : BaseUnityPlugin
                 }
             }
         }
-        
+
         /*
          * Deboog
          */

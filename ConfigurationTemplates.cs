@@ -1,4 +1,4 @@
-﻿using BepInEx.Configuration;
+using BepInEx.Configuration;
 
 namespace HollywoodGraphics;
 
@@ -23,14 +23,6 @@ public static class ConfigurationTemplates
         // First reset to the defaults
         SetDefaults(mainConfig);
 
-        Plugin.GraphicsConfig.Bloom.UseLensDust.Value = false;
-        Plugin.GraphicsConfig.Bloom.UseAnamorphicFlare.Value = false;
-        Plugin.GraphicsConfig.Bloom.UseStarFlare.Value = false;
-
-        Plugin.GraphicsConfig.AOIntensity.Value = 0.75f;
-        Plugin.GraphicsConfig.AOMultiBounceEnabled.Value = false;
-        Plugin.GraphicsConfig.AOColorBleedEnabled.Value = false;
-        
         Plugin.GraphicsConfig.SetMapLodConfig("Customs", false);
         Plugin.GraphicsConfig.SetMapLodConfig("Interchange", false);
         Plugin.GraphicsConfig.SetMapLodConfig("Lighthouse", false);
